@@ -64,5 +64,31 @@ services:
       HOOKRELAY_SECURITY_ADMIN_USERNAME: ${HOOKRELAY_SECURITY_ADMIN_USERNAME:-admin}
       HOOKRELAY_SECURITY_ADMIN_PASSWORD: ${HOOKRELAY_SECURITY_ADMIN_PASSWORD:-hookrelay}
 
+  delivery-worker:
+    build:
+      context: .
+      dockerfile: delivery-worker/Dockerfile
+    container_name: hookrelay-delivery-worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      event-api:
+        condition: service_started
+    ports:
+      - "${DELIVERY_WORKER_PORT:-8081}:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-hookrelay}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-hookrelay}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-hookrelay}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      HOOKRELAY_HTTP_CONNECT_TIMEOUT_MS: ${HOOKRELAY_HTTP_CONNECT_TIMEOUT_MS:-3000}
+      HOOKRELAY_HTTP_READ_TIMEOUT_MS: ${HOOKRELAY_HTTP_READ_TIMEOUT_MS:-5000}
+      HOOKRELAY_RETRY_MAX_ATTEMPTS: ${HOOKRELAY_RETRY_MAX_ATTEMPTS:-5}
+      HOOKRELAY_RETRY_INITIAL_DELAY_MS: ${HOOKRELAY_RETRY_INITIAL_DELAY_MS:-2000}
+      HOOKRELAY_RETRY_MULTIPLIER: ${HOOKRELAY_RETRY_MULTIPLIER:-2.0}
+      HOOKRELAY_RETRY_MAX_DELAY_MS: ${HOOKRELAY_RETRY_MAX_DELAY_MS:-16000}
+
 volumes:
   postgres_data:

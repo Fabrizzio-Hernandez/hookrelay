@@ -1,0 +1,10 @@
+hookrelay:
+  http:
+    connect-timeout-ms: 1000
+    read-timeout-ms: 800
+    max-response-snippet-chars: 1000
+  retry:
+    max-attempts: 3
+    initial-delay-ms: 200
+    multiplier: 1.5
+    max-delay-ms: 600

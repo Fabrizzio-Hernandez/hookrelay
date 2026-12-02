@@ -20,6 +20,7 @@
 
     <modules>
         <module>event-api</module>
+        <module>delivery-worker</module>
     </modules>
 
     <properties>
