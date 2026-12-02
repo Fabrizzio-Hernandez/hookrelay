@@ -1,6 +1,6 @@
 # HookRelay
 
-[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+[![CI](https://github.com/Fabrizzio-Hernandez/hookrelay/actions/workflows/ci.yml/badge.svg)](https://github.com/Fabrizzio-Hernandez/hookrelay/actions/workflows/ci.yml)
 [![Java 21](https://img.shields.io/badge/Java-21%20(Virtual%20Threads)-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
 [![Spring Boot 3.4](https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Apache Kafka 3.9](https://img.shields.io/badge/Apache%20Kafka-3.9%20KRaft-231F20?logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
