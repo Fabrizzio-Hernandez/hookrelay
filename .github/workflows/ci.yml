@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (JDK 21 + Testcontainers + WireMock)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Verify hexagonal domain purity
+        run: |
+          set -euo pipefail
+          FORBIDDEN='^import[[:space:]]+(org\.springframework|jakarta\.persistence|org\.hibernate|org\.apache\.kafka|com\.fasterxml\.jackson)\.'
+          if grep -rnE "$FORBIDDEN" \
+            event-api/src/main/java/com/hookrelay/eventapi/domain \
+            delivery-worker/src/main/java/com/hookrelay/deliveryworker/domain; then
+            echo "::error::Framework import detected inside a domain/ package."
+            exit 1
+          fi
+          echo "Hexagonal domain purity check passed (0 framework imports)."
+
+      - name: Build and run unit + integration tests
+        run: |
+          chmod +x mvnw
+          ./mvnw verify -B
+
+  frontend:
+    name: Frontend (Angular 19 + ChromeHeadless)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web-dashboard
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web-dashboard/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --loglevel=error --no-progress
+
+      - name: Production build
+        run: npm run build --loglevel=error --no-progress
+
+      - name: Run headless unit tests
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium-browser)"
+          npx ng test --watch=false --browsers=ChromeHeadless
+
+  docker-validate:
+    name: Docker Compose & Image Builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose config --quiet
+
+      - name: Build service images
+        run: docker compose build

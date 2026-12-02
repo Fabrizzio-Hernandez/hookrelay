@@ -6,6 +6,8 @@ pom.xml.versionsBackup
 pom.xml.next
 release.properties
 dependency-reduced-pom.xml
+*.dump
+*.dumpstream
 
 # Java / IDE
 *.class
@@ -21,9 +23,14 @@ dependency-reduced-pom.xml
 node_modules/
 web-dashboard/dist/
 web-dashboard/.angular/
+web-dashboard/coverage/
+
+# Local AI agent tooling (kept locally, excluded from public GitHub repo)
+.agents/
 
 # Environment & OS
 .env
 .env.local
+.env.*.local
 .DS_Store
 Thumbs.db
