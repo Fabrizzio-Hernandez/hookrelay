@@ -6,6 +6,10 @@
     --surface-bg-dark: #090d16;
     --surface-panel-light: #ffffff;
     --surface-panel-dark: #111827;
+    --surface-subtle-light: #f1f5f9;
+    --surface-subtle-dark: #0f172a;
+    --surface-border-light: #e2e8f0;
+    --surface-border-dark: #1e293b;
     --surface-text-light: #0f172a;
     --surface-text-dark: #e2e8f0;
     --brand-accent-light: #2563eb;
@@ -17,6 +21,8 @@
 
     --surface-bg: var(--surface-bg-light);
     --surface-panel: var(--surface-panel-light);
+    --surface-subtle: var(--surface-subtle-light);
+    --surface-border: var(--surface-border-light);
     --surface-text: var(--surface-text-light);
     --color-accent: var(--brand-accent-light);
     --scrollbar-track: var(--scrollbar-track-light);
@@ -25,6 +31,8 @@
     @media (prefers-color-scheme: dark) {
       --surface-bg: var(--surface-bg-dark);
       --surface-panel: var(--surface-panel-dark);
+      --surface-subtle: var(--surface-subtle-dark);
+      --surface-border: var(--surface-border-dark);
       --surface-text: var(--surface-text-dark);
       --color-accent: var(--brand-accent-dark);
       --scrollbar-track: var(--scrollbar-track-dark);
@@ -34,6 +42,8 @@
     @supports (color: light-dark(white, black)) {
       --surface-bg: light-dark(var(--surface-bg-light), var(--surface-bg-dark));
       --surface-panel: light-dark(var(--surface-panel-light), var(--surface-panel-dark));
+      --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+      --surface-border: light-dark(var(--surface-border-light), var(--surface-border-dark));
       --surface-text: light-dark(var(--surface-text-light), var(--surface-text-dark));
       --color-accent: light-dark(var(--brand-accent-light), var(--brand-accent-dark));
       --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
@@ -63,5 +73,25 @@
   body {
     background-color: var(--surface-bg);
     color: var(--surface-text);
+  }
+
+  /* Native modal dialog scroll containment (prevents background page scrolling without locking body) */
+  dialog:modal {
+    overscroll-behavior: contain;
+    margin: auto;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgb(2 6 23 / 0.65);
+    backdrop-filter: blur(2px);
+  }
+
+  /* Post-interaction native validation highlight */
+  input:user-invalid,
+  textarea:user-invalid,
+  select:user-invalid {
+    border-color: #ef4444;
   }
 }

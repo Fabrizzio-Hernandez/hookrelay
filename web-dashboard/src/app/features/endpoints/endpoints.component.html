@@ -1,0 +1,403 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">Webhook Endpoints</h1>
+      <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+        Manage webhook targets, event-type subscriptions, and HMAC-SHA256 signing secrets.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button
+        type="button"
+        (click)="loadEndpoints()"
+        class="cursor-pointer rounded-lg border border-[var(--surface-border)] bg-[var(--surface-panel)] px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+      >
+        Refresh
+      </button>
+      <button
+        type="button"
+        (click)="openCreateModal()"
+        class="cursor-pointer rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-sky-700"
+      >
+        + New Endpoint
+      </button>
+    </div>
+  </header>
+
+  @if (listError(); as error) {
+    <div
+      role="alert"
+      class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
+    >
+      {{ error }}
+    </div>
+  }
+
+  <!-- Endpoints Table -->
+  <section class="overflow-hidden rounded-xl border border-[var(--surface-border)] bg-[var(--surface-panel)]">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b border-[var(--surface-border)] bg-[var(--surface-subtle)] text-xs text-slate-500 uppercase dark:text-slate-400">
+            <th scope="col" class="px-4 py-3 font-medium">Status</th>
+            <th scope="col" class="px-4 py-3 font-medium">Endpoint</th>
+            <th scope="col" class="px-4 py-3 font-medium">Event Types</th>
+            <th scope="col" class="px-4 py-3 font-medium">Created</th>
+            <th scope="col" class="px-4 py-3 text-right font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--surface-border)]">
+          @if (loading() && !endpointsPage()) {
+            <tr>
+              <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">
+                Loading endpoints…
+              </td>
+            </tr>
+          } @else {
+            @if (endpointsPage(); as page) {
+              @if (page.content.length === 0) {
+                <tr>
+                  <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                    No active webhook endpoints yet. Create one to start receiving events.
+                  </td>
+                </tr>
+              } @else {
+                @for (ep of page.content; track ep.id) {
+                  <tr class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="px-4 py-3 whitespace-nowrap">
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold"
+                        [class]="
+                          ep.enabled
+                            ? 'border-emerald-200 bg-emerald-100 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300'
+                            : 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
+                        "
+                      >
+                        <span
+                          class="h-1.5 w-1.5 rounded-full"
+                          [class]="ep.enabled ? 'bg-emerald-500' : 'bg-slate-400'"
+                          aria-hidden="true"
+                        ></span>
+                        {{ ep.enabled ? 'Enabled' : 'Disabled' }}
+                      </span>
+                    </td>
+
+                    <td class="max-w-md px-4 py-3">
+                      <p class="font-semibold">{{ ep.name }}</p>
+                      <p class="truncate font-mono text-xs text-slate-500 dark:text-slate-400" [title]="ep.targetUrl">
+                        {{ ep.targetUrl }}
+                      </p>
+                    </td>
+
+                    <td class="px-4 py-3">
+                      <div class="flex flex-wrap gap-1">
+                        @for (eventType of ep.eventTypes; track eventType) {
+                          <span
+                            class="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[11px] text-slate-700 dark:text-slate-300"
+                          >
+                            {{ eventType }}
+                          </span>
+                        }
+                      </div>
+                    </td>
+
+                    <td class="px-4 py-3 font-mono text-xs whitespace-nowrap text-slate-500 dark:text-slate-400">
+                      {{ ep.createdAt | date: 'short' }}
+                    </td>
+
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                      <div class="inline-flex flex-wrap justify-end gap-1.5">
+                        <button
+                          type="button"
+                          [disabled]="busyEndpointId() === ep.id"
+                          (click)="toggleEnabled(ep)"
+                          class="cursor-pointer rounded-md border border-[var(--surface-border)] px-2 py-1 text-xs font-medium hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-slate-800"
+                        >
+                          {{ ep.enabled ? 'Disable' : 'Enable' }}
+                        </button>
+                        <button
+                          type="button"
+                          (click)="openEditModal(ep)"
+                          class="cursor-pointer rounded-md border border-[var(--surface-border)] px-2 py-1 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          [disabled]="busyEndpointId() === ep.id"
+                          (click)="rotateSecret(ep)"
+                          class="cursor-pointer rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-900/50"
+                        >
+                          Rotate Secret
+                        </button>
+                        <button
+                          type="button"
+                          (click)="openDeleteModal(ep)"
+                          class="cursor-pointer rounded-md border border-red-300 bg-red-50 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300 dark:hover:bg-red-900/50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (endpointsPage(); as page) {
+      <div
+        class="flex items-center justify-between border-t border-[var(--surface-border)] bg-[var(--surface-subtle)] px-4 py-3 text-xs text-slate-600 dark:text-slate-400"
+      >
+        <span>
+          Page <strong>{{ page.totalPages === 0 ? 0 : page.page + 1 }}</strong> of
+          <strong>{{ page.totalPages }}</strong> · {{ page.totalElements }} active endpoints
+        </span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            [disabled]="page.page <= 0"
+            (click)="goToPage(page.page - 1)"
+            class="cursor-pointer rounded-md border border-[var(--surface-border)] bg-[var(--surface-panel)] px-2.5 py-1 font-medium disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            [disabled]="page.page + 1 >= page.totalPages"
+            (click)="goToPage(page.page + 1)"
+            class="cursor-pointer rounded-md border border-[var(--surface-border)] bg-[var(--surface-panel)] px-2.5 py-1 font-medium disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+</div>
+
+<!-- Native Modal: Create / Edit Endpoint -->
+<dialog
+  #endpointFormDialog
+  aria-labelledby="endpoint-form-title"
+  (close)="onFormDialogClose()"
+  class="w-full max-w-lg rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-panel)] p-6 text-[var(--surface-text)] shadow-xl"
+>
+  <h1 id="endpoint-form-title" class="text-lg font-bold tracking-tight">
+    {{ editingEndpoint() ? 'Edit Webhook Endpoint' : 'Create Webhook Endpoint' }}
+  </h1>
+  <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+    {{
+      editingEndpoint()
+        ? 'Update endpoint metadata, target URL, or subscribed event types.'
+        : 'A fresh HMAC-SHA256 signing secret will be generated and shown once after creation.'
+    }}
+  </p>
+
+  @if (formError(); as err) {
+    <div
+      role="alert"
+      class="mt-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
+    >
+      {{ err }}
+    </div>
+  }
+
+  <form class="mt-5 space-y-4" (ngSubmit)="submitEndpointForm()">
+    <div>
+      <label for="ep-name" class="block text-xs font-medium">Name</label>
+      <input
+        id="ep-name"
+        name="name"
+        type="text"
+        required
+        maxlength="120"
+        autofocus
+        [ngModel]="formName()"
+        (ngModelChange)="formName.set($event)"
+        [attr.aria-invalid]="formSubmitted() && !formName().trim() ? 'true' : 'false'"
+        class="mt-1 block w-full rounded-lg border border-[var(--surface-border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+        placeholder="Orders Consumer"
+      />
+    </div>
+
+    <div>
+      <label for="ep-url" class="block text-xs font-medium">Target URL</label>
+      <span id="ep-url-hint" class="block text-[11px] text-slate-500 dark:text-slate-400">
+        Must be a valid http:// or https:// endpoint reachable by delivery-worker.
+      </span>
+      <input
+        id="ep-url"
+        name="targetUrl"
+        type="url"
+        required
+        maxlength="2048"
+        spellcheck="false"
+        aria-describedby="ep-url-hint"
+        [ngModel]="formTargetUrl()"
+        (ngModelChange)="formTargetUrl.set($event)"
+        [attr.aria-invalid]="formSubmitted() && !formTargetUrl().trim() ? 'true' : 'false'"
+        class="mt-1 block w-full rounded-lg border border-[var(--surface-border)] bg-[var(--surface-subtle)] px-3 py-2 font-mono text-sm focus:border-sky-500 focus:outline-none"
+        placeholder="https://consumer.example.com/webhooks"
+      />
+    </div>
+
+    <div>
+      <label for="ep-events" class="block text-xs font-medium">Subscribed Event Types</label>
+      <span id="ep-events-hint" class="block text-[11px] text-slate-500 dark:text-slate-400">
+        Comma-separated event types (e.g. <span class="font-mono">order.created, payment.failed</span>) or <span class="font-mono">*</span> for all.
+      </span>
+      <input
+        id="ep-events"
+        name="eventTypes"
+        type="text"
+        spellcheck="false"
+        aria-describedby="ep-events-hint"
+        [ngModel]="formEventTypes()"
+        (ngModelChange)="formEventTypes.set($event)"
+        class="mt-1 block w-full rounded-lg border border-[var(--surface-border)] bg-[var(--surface-subtle)] px-3 py-2 font-mono text-sm focus:border-sky-500 focus:outline-none"
+        placeholder="*"
+      />
+    </div>
+
+    @if (editingEndpoint()) {
+      <label class="flex cursor-pointer items-center gap-2 text-xs font-medium">
+        <input
+          type="checkbox"
+          name="enabled"
+          [ngModel]="formEnabled()"
+          (ngModelChange)="formEnabled.set($event)"
+          class="h-4 w-4 rounded"
+        />
+        <span>Endpoint enabled (receives new deliveries)</span>
+      </label>
+    }
+
+    <div class="flex justify-end gap-2 border-t border-[var(--surface-border)] pt-4">
+      <button
+        type="button"
+        (click)="closeFormModal()"
+        class="cursor-pointer rounded-lg border border-[var(--surface-border)] px-3.5 py-2 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        [disabled]="savingForm()"
+        class="cursor-pointer rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
+      >
+        @if (savingForm()) {
+          Saving…
+        } @else {
+          {{ editingEndpoint() ? 'Save Changes' : 'Create Endpoint' }}
+        }
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Native Modal: One-Time Signing Secret Reveal -->
+<dialog
+  #secretRevealDialog
+  aria-labelledby="secret-reveal-title"
+  (close)="onSecretDialogClose()"
+  class="w-full max-w-lg rounded-2xl border border-amber-300 bg-[var(--surface-panel)] p-6 text-[var(--surface-text)] shadow-xl dark:border-amber-800"
+>
+  @if (revealedSecret(); as info) {
+    <h1 id="secret-reveal-title" class="text-lg font-bold tracking-tight">
+      {{ info.action === 'created' ? 'Endpoint Created — Save Signing Secret' : 'Signing Secret Rotated' }}
+    </h1>
+
+    <div
+      role="alert"
+      class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
+    >
+      <strong>Shown once only:</strong> Copy this HMAC-SHA256 signing secret for
+      <span class="font-semibold">{{ info.endpointName }}</span> now. HookRelay never returns
+      <code class="font-mono">signingSecret</code> in subsequent <code class="font-mono">GET</code> or
+      <code class="font-mono">PATCH</code> responses.
+    </div>
+
+    <div class="mt-4">
+      <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Signing Secret</p>
+      <div class="mt-1.5 flex items-center gap-2">
+        <code
+          class="block flex-1 overflow-x-auto rounded-lg border border-[var(--surface-border)] bg-[var(--surface-subtle)] px-3 py-2.5 font-mono text-xs select-all"
+        >
+          {{ info.secret }}
+        </code>
+        <button
+          type="button"
+          autofocus
+          (click)="copyRevealedSecret()"
+          class="shrink-0 cursor-pointer rounded-lg bg-sky-600 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-sky-700"
+        >
+          {{ secretCopied() ? 'Copied!' : 'Copy' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-6 flex justify-end border-t border-[var(--surface-border)] pt-4">
+      <button
+        type="button"
+        (click)="closeSecretModal()"
+        class="cursor-pointer rounded-lg border border-[var(--surface-border)] px-4 py-2 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"
+      >
+        I have saved this secret
+      </button>
+    </div>
+  }
+</dialog>
+
+<!-- Native Modal: Confirm Soft-Delete -->
+<dialog
+  #deleteConfirmDialog
+  aria-labelledby="delete-confirm-title"
+  closedby="any"
+  (close)="onDeleteDialogClose()"
+  class="w-full max-w-md rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-panel)] p-6 text-[var(--surface-text)] shadow-xl"
+>
+  @if (pendingDeleteEndpoint(); as target) {
+    <h1 id="delete-confirm-title" class="text-lg font-bold tracking-tight">
+      Soft-delete endpoint?
+    </h1>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+      <strong class="text-[var(--surface-text)]">{{ target.name }}</strong>
+      (<span class="font-mono text-xs">{{ target.targetUrl }}</span>) will be disabled and hidden from active subscriptions. Existing delivery audit history is preserved.
+    </p>
+
+    @if (deleteError(); as err) {
+      <div
+        role="alert"
+        class="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
+      >
+        {{ err }}
+      </div>
+    }
+
+    <div class="mt-6 flex justify-end gap-2 border-t border-[var(--surface-border)] pt-4">
+      <button
+        type="button"
+        autofocus
+        (click)="closeDeleteModal()"
+        class="cursor-pointer rounded-lg border border-[var(--surface-border)] px-3.5 py-2 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        [disabled]="deleting()"
+        (click)="confirmSoftDelete()"
+        class="cursor-pointer rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+      >
+        {{ deleting() ? 'Deleting…' : 'Soft-Delete Endpoint' }}
+      </button>
+    </div>
+  }
+</dialog>
