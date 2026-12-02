@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: event-api
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/hookrelay}
+    username: ${SPRING_DATASOURCE_USERNAME:hookrelay}
+    password: ${SPRING_DATASOURCE_PASSWORD:hookrelay}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+hookrelay:
+  kafka:
+    deliveries-topic: ${HOOKRELAY_KAFKA_DELIVERIES_TOPIC:webhooks.deliveries}
+  outbox:
+    poll-interval-ms: ${HOOKRELAY_OUTBOX_POLL_INTERVAL_MS:1000}
+    batch-size: ${HOOKRELAY_OUTBOX_BATCH_SIZE:50}
+    max-retries: ${HOOKRELAY_OUTBOX_MAX_RETRIES:10}
+    scheduler-enabled: ${HOOKRELAY_OUTBOX_SCHEDULER_ENABLED:true}
+  delivery:
+    default-max-attempts: ${HOOKRELAY_DELIVERY_DEFAULT_MAX_ATTEMPTS:5}
+  sandbox:
+    base-url: ${HOOKRELAY_SANDBOX_BASE_URL:http://localhost:8080}
+    max-stored-requests: ${HOOKRELAY_SANDBOX_MAX_STORED_REQUESTS:50}
+  security:
+    api-key: ${HOOKRELAY_SECURITY_API_KEY:hr_dev_api_key_change_me}
+    jwt-secret: ${HOOKRELAY_SECURITY_JWT_SECRET:hookrelay-dev-jwt-secret-key-must-be-at-least-32-bytes-long}
+    jwt-expiration-seconds: ${HOOKRELAY_SECURITY_JWT_EXPIRATION_SECONDS:28800}
+    admin-username: ${HOOKRELAY_SECURITY_ADMIN_USERNAME:admin}
+    admin-password: ${HOOKRELAY_SECURITY_ADMIN_PASSWORD:hookrelay}
+    cors-allowed-origins: ${HOOKRELAY_CORS_ALLOWED_ORIGINS:http://localhost:4200}

@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hookrelay-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hookrelay}
+      POSTGRES_USER: ${POSTGRES_USER:-hookrelay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hookrelay}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hookrelay} -d ${POSTGRES_DB:-hookrelay}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: hookrelay-kafka
+    ports:
+      - "${KAFKA_HOST_PORT:-29092}:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:${KAFKA_HOST_PORT:-29092}
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_HEAP_OPTS: "-Xmx512m -Xms256m"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  event-api:
+    build:
+      context: .
+      dockerfile: event-api/Dockerfile
+    container_name: hookrelay-event-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      - "${EVENT_API_PORT:-8080}:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-hookrelay}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-hookrelay}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-hookrelay}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      HOOKRELAY_SANDBOX_BASE_URL: ${HOOKRELAY_SANDBOX_BASE_URL:-http://event-api:8080}
+      HOOKRELAY_SECURITY_API_KEY: ${HOOKRELAY_SECURITY_API_KEY:-hr_dev_api_key_change_me}
+      HOOKRELAY_SECURITY_JWT_SECRET: ${HOOKRELAY_SECURITY_JWT_SECRET:-hookrelay-dev-jwt-secret-key-must-be-at-least-32-bytes-long}
+      HOOKRELAY_SECURITY_ADMIN_USERNAME: ${HOOKRELAY_SECURITY_ADMIN_USERNAME:-admin}
+      HOOKRELAY_SECURITY_ADMIN_PASSWORD: ${HOOKRELAY_SECURITY_ADMIN_PASSWORD:-hookrelay}
+
+volumes:
+  postgres_data:

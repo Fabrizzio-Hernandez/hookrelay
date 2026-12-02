@@ -1,0 +1,10 @@
+spring:
+  jpa:
+    properties:
+      hibernate:
+        generate_statistics: true
+
+hookrelay:
+  outbox:
+    # The relay is driven explicitly from tests to keep assertions deterministic.
+    scheduler-enabled: false
