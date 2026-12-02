@@ -1,12 +1,13 @@
 # HookRelay
 
 [![CI](https://github.com/Fabrizzio-Hernandez/hookrelay/actions/workflows/ci.yml/badge.svg)](https://github.com/Fabrizzio-Hernandez/hookrelay/actions/workflows/ci.yml)
-[![Java 21](https://img.shields.io/badge/Java-21%20(Virtual%20Threads)-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
+[![Java 21](https://img.shields.io/badge/Java-21%20%28Virtual%20Threads%29-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
 [![Spring Boot 3.4](https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Apache Kafka 3.9](https://img.shields.io/badge/Apache%20Kafka-3.9%20KRaft-231F20?logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
 [![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Angular 19](https://img.shields.io/badge/Angular-19-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **HookRelay** is a reliable webhook ingestion, HMAC-SHA256 signing, exponential-retry, dead-lettering, and manual-replay engine built as a clean monorepo with **Java 21 / Spring Boot 3.4**, **Apache Kafka (KRaft)**, **PostgreSQL 16 + Flyway**, and an **Angular 19 + Tailwind CSS** operator console with a built-in interactive fault-injection sandbox.
 
@@ -122,3 +123,10 @@ npx ng test --watch=false --browsers=ChromeHeadless
 docker compose config --quiet
 docker compose build
 ```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
+
