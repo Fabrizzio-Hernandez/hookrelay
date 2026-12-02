@@ -18,4 +18,6 @@ public interface WebhookEndpointRepositoryPort {
     PageResult<WebhookEndpoint> findAllActive(int page, int size);
 
     List<WebhookEndpoint> findAllEnabledActive();
+
+    Optional<WebhookEndpoint> findActiveByTargetUrl(String targetUrl);
 }

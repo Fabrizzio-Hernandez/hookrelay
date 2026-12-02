@@ -63,6 +63,7 @@ services:
       HOOKRELAY_SECURITY_JWT_SECRET: ${HOOKRELAY_SECURITY_JWT_SECRET:-hookrelay-dev-jwt-secret-key-must-be-at-least-32-bytes-long}
       HOOKRELAY_SECURITY_ADMIN_USERNAME: ${HOOKRELAY_SECURITY_ADMIN_USERNAME:-admin}
       HOOKRELAY_SECURITY_ADMIN_PASSWORD: ${HOOKRELAY_SECURITY_ADMIN_PASSWORD:-hookrelay}
+      HOOKRELAY_CORS_ALLOWED_ORIGINS: ${HOOKRELAY_CORS_ALLOWED_ORIGINS:-http://localhost:4200}
 
   delivery-worker:
     build:
@@ -89,6 +90,17 @@ services:
       HOOKRELAY_RETRY_INITIAL_DELAY_MS: ${HOOKRELAY_RETRY_INITIAL_DELAY_MS:-2000}
       HOOKRELAY_RETRY_MULTIPLIER: ${HOOKRELAY_RETRY_MULTIPLIER:-2.0}
       HOOKRELAY_RETRY_MAX_DELAY_MS: ${HOOKRELAY_RETRY_MAX_DELAY_MS:-16000}
+
+  web-dashboard:
+    build:
+      context: ./web-dashboard
+      dockerfile: Dockerfile
+    container_name: hookrelay-web-dashboard
+    depends_on:
+      event-api:
+        condition: service_started
+    ports:
+      - "${WEB_DASHBOARD_PORT:-4200}:80"
 
 volumes:
   postgres_data:

@@ -73,6 +73,7 @@ public class WebhookEndpointPersistenceAdapter implements WebhookEndpointReposit
                 .toList();
     }
 
+    @Override
     public Optional<WebhookEndpoint> findActiveByTargetUrl(String targetUrl) {
         return jpaRepository.findFirstByTargetUrlAndDeletedAtIsNull(targetUrl).map(this::toDomain);
     }

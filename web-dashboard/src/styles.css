@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --surface-bg-light: #f8fafc;
+    --surface-bg-dark: #090d16;
+    --surface-panel-light: #ffffff;
+    --surface-panel-dark: #111827;
+    --surface-text-light: #0f172a;
+    --surface-text-dark: #e2e8f0;
+    --brand-accent-light: #2563eb;
+    --brand-accent-dark: #38bdf8;
+    --scrollbar-track-light: #e2e8f0;
+    --scrollbar-track-dark: #1e293b;
+    --scrollbar-thumb-light: #64748b;
+    --scrollbar-thumb-dark: #94a3b8;
+
+    --surface-bg: var(--surface-bg-light);
+    --surface-panel: var(--surface-panel-light);
+    --surface-text: var(--surface-text-light);
+    --color-accent: var(--brand-accent-light);
+    --scrollbar-track: var(--scrollbar-track-light);
+    --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+    @media (prefers-color-scheme: dark) {
+      --surface-bg: var(--surface-bg-dark);
+      --surface-panel: var(--surface-panel-dark);
+      --surface-text: var(--surface-text-dark);
+      --color-accent: var(--brand-accent-dark);
+      --scrollbar-track: var(--scrollbar-track-dark);
+      --scrollbar-thumb: var(--scrollbar-thumb-dark);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      --surface-bg: light-dark(var(--surface-bg-light), var(--surface-bg-dark));
+      --surface-panel: light-dark(var(--surface-panel-light), var(--surface-panel-dark));
+      --surface-text: light-dark(var(--surface-text-light), var(--surface-text-dark));
+      --color-accent: light-dark(var(--brand-accent-light), var(--brand-accent-dark));
+      --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+      --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+    }
+
+    color-scheme: light dark;
+    accent-color: var(--color-accent);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  @supports not (scrollbar-color: auto) {
+    :root::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    :root::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+    }
+
+    :root::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+  }
+
+  body {
+    background-color: var(--surface-bg);
+    color: var(--surface-text);
+  }
+}

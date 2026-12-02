@@ -1,10 +1,10 @@
 package com.hookrelay.eventapi.infrastructure.adapter.in.web;
 
+import com.hookrelay.eventapi.application.port.out.WebhookEndpointRepositoryPort;
 import com.hookrelay.eventapi.domain.service.HmacSignatureService;
 import com.hookrelay.eventapi.infrastructure.adapter.in.web.SandboxStateStore.ReceivedWebhookRecord;
 import com.hookrelay.eventapi.infrastructure.adapter.in.web.SandboxStateStore.SandboxConfig;
 import com.hookrelay.eventapi.infrastructure.adapter.in.web.SandboxStateStore.SandboxMode;
-import com.hookrelay.eventapi.infrastructure.adapter.out.persistence.WebhookEndpointPersistenceAdapter;
 import com.hookrelay.eventapi.infrastructure.config.HookRelayProperties;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,20 +30,20 @@ public class SandboxReceiverController {
     private static final long REPLAY_WINDOW_SECONDS = 300L;
 
     private final SandboxStateStore store;
-    private final WebhookEndpointPersistenceAdapter endpointAdapter;
+    private final WebhookEndpointRepositoryPort endpointRepository;
     private final HmacSignatureService signatureService;
     private final HookRelayProperties properties;
     private final Clock clock;
 
     public SandboxReceiverController(
             SandboxStateStore store,
-            WebhookEndpointPersistenceAdapter endpointAdapter,
+            WebhookEndpointRepositoryPort endpointRepository,
             HmacSignatureService signatureService,
             HookRelayProperties properties,
             Clock clock
     ) {
         this.store = store;
-        this.endpointAdapter = endpointAdapter;
+        this.endpointRepository = endpointRepository;
         this.signatureService = signatureService;
         this.properties = properties;
         this.clock = clock;
@@ -108,7 +108,7 @@ public class SandboxReceiverController {
         } catch (NumberFormatException ex) {
             return false;
         }
-        return endpointAdapter.findActiveByTargetUrl(properties.sandbox().receiveUrl())
+        return endpointRepository.findActiveByTargetUrl(properties.sandbox().receiveUrl())
                 .map(ep -> signatureService.verify(
                         ep.signingSecret(), epochSeconds, body, sigHeader, now.getEpochSecond(), REPLAY_WINDOW_SECONDS))
                 .orElse(false);

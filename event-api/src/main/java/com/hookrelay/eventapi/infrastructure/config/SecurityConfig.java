@@ -82,8 +82,13 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource(HookRelayProperties properties) {
         CorsConfiguration config = new CorsConfiguration();
-        List<String> origins = properties.security().corsAllowedOrigins();
-        config.setAllowedOrigins(origins != null && !origins.isEmpty() ? origins : List.of("http://localhost:4200"));
+        List<String> origins = properties.security().corsAllowedOrigins() == null
+                ? List.of()
+                : properties.security().corsAllowedOrigins().stream()
+                        .filter(o -> o != null && !o.isBlank())
+                        .map(String::trim)
+                        .toList();
+        config.setAllowedOrigins(!origins.isEmpty() ? origins : List.of("http://localhost:4200"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Location"));
