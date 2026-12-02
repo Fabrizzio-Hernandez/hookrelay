@@ -31,8 +31,8 @@ export const routes: Routes = [
       {
         path: 'sandbox',
         loadComponent: () =>
-          import('./features/sandbox/sandbox-placeholder.component').then(
-            (m) => m.SandboxPlaceholderComponent,
+          import('./features/sandbox/sandbox.component').then(
+            (m) => m.SandboxComponent,
           ),
       },
       {

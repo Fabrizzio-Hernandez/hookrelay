@@ -1,0 +1,6 @@
+.git
+**/target
+web-dashboard/node_modules
+web-dashboard/dist
+web-dashboard/.angular
+*.log

@@ -75,24 +75,22 @@ Para verificar un único módulo durante el desarrollo de una fase:
 
 ## 4. Validar Frontend Angular 19 (`web-dashboard`, a partir de Fase 3)
 
-Windows (PowerShell — usar `npm.cmd` si la ExecutionPolicy bloquea `npm.ps1`):
+Windows (PowerShell — usar `npm.cmd` / `npx.cmd` si la ExecutionPolicy bloquea scripts `.ps1`; ejecutar siempre los tests en modo no interactivo):
 ```powershell
 Push-Location web-dashboard
-npm.cmd ci
-npm.cmd run build
+npm.cmd ci --loglevel=error --no-progress
+npm.cmd run build --loglevel=error --no-progress
+npx.cmd ng test --watch=false --browsers=ChromeHeadless
 Pop-Location
 ```
+> Si Karma no autodetecta Chrome en Windows, definir `CHROME_BIN` en la misma invocación (por ejemplo `$env:CHROME_BIN="C:\Program Files\Google\Chrome\Application\chrome.exe"`).
 
 Linux / macOS / CI:
 ```bash
 cd web-dashboard
-npm ci
-npm run build
-```
-
-Si hay tests unitarios de Angular configurados, ejecutar también:
-```bash
-npm test -- --watch=false --browsers=ChromeHeadless
+npm ci --loglevel=error --no-progress
+npm run build --loglevel=error --no-progress
+npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
 ## 5. Criterios de aceptación de la verificación
